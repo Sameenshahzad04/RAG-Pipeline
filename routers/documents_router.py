@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, UploadFile, File, BackgroundTasks
 from sqlalchemy.orm import Session
 from database import get_db
-from schemas.document_schema import DocumentResponse, UploadResponse, DeleteResponse, TableLogResponse
+from schemas.document_schema import DocumentResponse, UploadResponse, DeleteResponse, TableLogResponse,TableJSON
 from handlers.document_handler import upload_document, get_all_documents, get_document_tables, delete_document
 from typing import List
 
@@ -20,21 +20,20 @@ def upload_doc(
     return UploadResponse(
         message="Uploaded successfully",
         document=doc,
-        tables_detected=0
+        tables_detected=len(doc.tables) if doc.tables else 0
     )
 
 
 @document_routes.get("/", response_model=List[DocumentResponse])
 def show_documents(db: Session = Depends(get_db)):
-    """List all documents."""
+    """List all documents - now includes tables_json!"""
     return get_all_documents(db)
 
 
-@document_routes.get("/{doc_id}/tables", response_model=List[TableLogResponse])
+@document_routes.get("/{doc_id}/tables", response_model=List[TableJSON])
 def show_tables(doc_id: int, db: Session = Depends(get_db)):
     """Get table logs for document."""
     return get_document_tables(doc_id, db)
-
 
 @document_routes.delete("/{doc_id}", response_model=DeleteResponse)
 def delete_doc(doc_id: int, db: Session = Depends(get_db)):

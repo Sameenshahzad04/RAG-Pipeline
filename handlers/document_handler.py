@@ -56,7 +56,11 @@ def process_document(doc_id: int):
         doc.total_pages = result["total_pages"]
         doc.status = "ready"
         doc.processed_at = datetime.now()
-        
+
+        #store tables as json in document tabel
+
+        doc.tables_json=result["tables"]
+
         # Log tables
         for table_data in result["tables"]:
             table_log = TableLog(
@@ -125,8 +129,8 @@ def upload_document(file, db: Session, background_tasks: BackgroundTasks):
         file_type=ext,
         file_size=file_size,
         file_hash=file_hash,
-        status="uploaded"
-        
+        status="uploaded",
+          tables_json=[] 
     )
     
     db.add(doc)
@@ -145,9 +149,11 @@ def get_all_documents(db: Session):
 
 
 def get_document_tables(doc_id: int, db: Session):
-    """Get table logs for document."""
-    return db.query(TableLog).filter(TableLog.document_id == doc_id).all()
-
+    """Get tables from JSON column (no separate query needed)."""
+    doc = db.query(Document).filter(Document.id == doc_id).first()
+    if not doc:
+        return []
+    return doc.tables_json or []
 
 def delete_document(doc_id: int, db: Session):
     """Delete document and all related data."""

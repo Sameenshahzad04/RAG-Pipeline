@@ -29,7 +29,7 @@ class DocumentResponse(DocumentBase):
     error_message: Optional[str] = None
     created_at: datetime
     processed_at: Optional[datetime] = None
-    
+    tables: Optional[List[dict]] = None
     class Config:
         from_attributes = True
 
@@ -46,6 +46,13 @@ class TableLogResponse(BaseModel):
     
     class Config:
         from_attributes = True
+class TableJSON(BaseModel):
+    """Shape of each entry stored in Document.tables_json."""
+    page_number: int
+    table_index: int = 0
+    num_rows: Optional[int] = None
+    num_columns: Optional[int] = None
+    structured_data: Optional[str] = None
 
 # UPLOAD/DELETE RESPONSES 
 
